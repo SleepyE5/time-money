@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time = Money - live demo</title>
+<meta name="description" content="Prices converted into the work time they cost, running the real Time = Money content script.">
+<link rel="stylesheet" href="content.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+
+<header class="masthead">
+  <div>
+    <h1>Time = Money</h1>
+    <p class="tagline">Prices below are shown as the time it takes you to earn them.</p>
+  </div>
+  <p class="how">
+    This runs the extension's own <code>core.js</code> and <code>content.js</code> against
+    a fake <code>chrome.storage</code>. Same parsing, same arithmetic, no install.
+  </p>
+</header>
+
+<section class="controls" aria-label="Settings">
+  <label>Wage<input id="wage" type="number" min="0" step="0.5" inputmode="decimal"><span>/hr</span></label>
+  <label>Currency<input id="currencySymbol" type="text" maxlength="3"></label>
+  <label>Tax<input id="taxRate" type="number" min="0" max="70" step="1" inputmode="numeric"><span>%</span></label>
+  <label>Workday<input id="workdayHours" type="number" min="0.5" max="24" step="0.5" inputmode="decimal"><span>hrs</span></label>
+  <label>Show as
+    <select id="mode">
+      <option value="annotate">Next to price</option>
+      <option value="replace">In place of price</option>
+    </select>
+  </label>
+  <label>Ignore under
+    <select id="minMinutes">
+      <option value="0">Nothing</option>
+      <option value="10">10 minutes</option>
+      <option value="30">30 minutes</option>
+      <option value="60">1 hour</option>
+    </select>
+  </label>
+  <button id="reset" type="button">Reset</button>
+</section>
+
+<p class="readout" id="readout" data-tm-skip></p>
+
+<main>
+  <h2 class="sr-only">Shop</h2>
+
+  <ul class="grid">
+    <li class="card">
+      <h3>Desk chair</h3>
+      <p class="price">$449.00</p>
+      <p class="meta">12-year warranty, 15% off code available</p>
+    </li>
+    <li class="card">
+      <h3>Monitor</h3>
+      <p class="price">EUR 1,299.00</p>
+      <p class="meta">34 inch, 144 Hz, version 2.1.0 firmware</p>
+    </li>
+    <li class="card">
+      <h3>Keyboard</h3>
+      <p class="price">899 kr</p>
+      <p class="meta">Hot-swappable, 512 GB onboard profile storage</p>
+    </li>
+    <li class="card">
+      <h3>Notebook</h3>
+      <p class="price">£12.99</p>
+      <p class="meta">120 pages, rated 4.8 by 2,314 readers</p>
+    </li>
+    <li class="card">
+      <h3>Coffee beans</h3>
+      <p class="price">$18.50</p>
+      <p class="meta">Single origin, roasted 2026.11</p>
+    </li>
+    <li class="card">
+      <h3>Studio lamp</h3>
+      <p class="price">$129.00</p>
+      <p class="meta">Dimmable, ships in 3-5 days, call 555-0142</p>
+    </li>
+  </ul>
+
+  <p class="caveat">
+    The lookalikes above are on purpose: percentages, version numbers, dates, storage
+    sizes, ratings and phone numbers should not convert. Currency codes are recognised but
+    not converted, so a foreign price is divided by your own wage at face value.
+  </p>
+</main>
+
+<script src="demo-stub.js"></script>
+<script src="core.js"></script>
+<script src="content.js"></script>
+<script src="demo-ui.js"></script>
+</body>
+</html>

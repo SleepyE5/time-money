@@ -1,0 +1,21 @@
+.tm-mark {
+  display: inline-block;
+  padding: 0 0.35em;
+  margin-left: 0.15em;
+  border-radius: 0.3em;
+  font: 600 0.82em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #7c2d12;
+  background: #ffedd5;
+  border: 1px solid #fdba74;
+  white-space: nowrap;
+  cursor: help;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-color-scheme: dark) {
+  .tm-mark {
+    color: #fed7aa;
+    background: #431407;
+    border-color: #9a3412;
+  }
+}
