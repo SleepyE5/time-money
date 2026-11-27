@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Time = Money - dev fixture</title>
+  <link rel="stylesheet" href="../content.css">
+</head>
+<body>
+  <h1>Shop fixture</h1>
+
+  <ul>
+    <li>Ergonomic chair: <strong>$449.00</strong> (was $599)</li>
+    <li>Coffee: $4.50</li>
+    <li>Monitor: EUR 1,299.00</li>
+    <li>Keyboard: 899 kr</li>
+    <li>Notebook: £12.99</li>
+  </ul>
+
+  <p>Should be ignored: 15% off, version 1.234, released 2026.11, 512 GB, phone 555-1234.</p>
+  <p>Also ignored: <input value="$449.00"> and <code>$449.00</code> inside markup.</p>
+
+  <div id="late"></div>
+
+  <script src="../core.js"></script>
+  <script>
+    // Minimal stand-in for the extension APIs so the real content script runs on file://.
+    const listeners = [];
+    self.chrome = {
+      storage: {
+        sync: {
+          _data: { wage: 25, currencySymbol: '$', workdayHours: 8, mode: 'annotate', minMinutes: 10 },
+          get(_keys, cb) { cb(this._data); },
+          set(obj, cb) { Object.assign(this._data, obj); if (cb) cb(); }
+        },
+        onChanged: { addListener(fn) { listeners.push(fn); } }
+      }
+    };
+  </script>
+  <script src="../content.js"></script>
+  <script>
+    // Proves the MutationObserver path picks up late-rendered prices.
+    setTimeout(function () {
+      const p = document.createElement('p');
+      p.textContent = 'Added after load: SSD $129.99';
+      document.getElementById('late').appendChild(p);
+    }, 400);
+  </script>
+</body>
+</html>
