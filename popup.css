@@ -1,56 +1,82 @@
+* { box-sizing: border-box; }
+
 body {
-  width: 20rem;
+  width: 21rem;
+  /* Chrome sizes a popup to the document, but a tall page gets a scrollbar that
+     would otherwise push a fixed width past the edge. */
+  max-width: 100%;
   margin: 0;
-  padding: 1rem;
-  font: 14px/1.45 system-ui, sans-serif;
+  padding: 0.85rem 0.9rem 1rem;
+  font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
   color: #1f2937;
   background: #fff;
 }
 
-h1 { margin: 0; font-size: 1rem; }
+h1 { margin: 0; font-size: 0.95rem; letter-spacing: -0.01em; }
 
-.lede { margin: 0.25rem 0 1rem; color: #6b7280; font-size: 0.8rem; }
+.lede { margin: 0.15rem 0 0.9rem; color: #6b7280; font-size: 0.75rem; }
 
-.field {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  align-items: center;
-  gap: 0.4rem;
-  margin-bottom: 0.6rem;
+.field { margin-bottom: 0.65rem; }
+
+.field label {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: #4b5563;
+  font-size: 0.72rem;
 }
 
-.field > span:first-child { grid-column: 1 / -1; font-size: 0.78rem; color: #4b5563; }
-.field input[type="number"] { width: 5.5rem; }
-.field .control { display: inline-flex; }
-.field .control input { width: 2.5rem; text-align: center; }
-.unit { color: #6b7280; font-size: 0.75rem; }
+.line { display: flex; align-items: center; gap: 0.35rem; }
 
-input, select {
-  padding: 0.3rem 0.4rem;
+.pair { display: flex; gap: 0.6rem; }
+.pair .field { flex: 1; min-width: 0; }
+
+input[type="number"],
+input[type="text"],
+select {
+  min-width: 0;
+  padding: 0.32rem 0.4rem;
+  font: inherit;
+  color: inherit;
+  background: #fff;
   border: 1px solid #d1d5db;
   border-radius: 0.3rem;
-  font: inherit;
 }
 
+input:focus-visible { outline: 2px solid #f59e0b; outline-offset: 1px; }
+
+#wage, #minMinutes { width: 5.4rem; }
+#taxRate, #workdayHours { width: 4rem; }
+.sym { width: 2.1rem; text-align: center; }
+
+.unit { color: #6b7280; font-size: 0.7rem; white-space: nowrap; }
+
 .group {
-  margin: 0.8rem 0;
-  padding: 0.5rem 0.6rem;
+  margin: 0.85rem 0;
+  padding: 0.45rem 0.6rem 0.5rem;
   border: 1px solid #e5e7eb;
   border-radius: 0.4rem;
 }
 
-.group legend { padding: 0 0.25rem; font-size: 0.75rem; color: #4b5563; }
-.group label { display: block; font-size: 0.8rem; }
+.group legend { padding: 0 0.25rem; font-size: 0.72rem; color: #4b5563; }
 
-.switch { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.7rem; font-size: 0.82rem; }
+.radio { display: block; padding: 0.1rem 0; font-size: 0.78rem; }
+.radio input { margin-right: 0.3rem; }
 
-.preview {
-  margin: 0.9rem 0 0;
-  padding: 0.5rem 0.6rem;
-  border-radius: 0.4rem;
-  background: #f9fafb;
-  color: #374151;
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
   font-size: 0.78rem;
 }
 
-.preview strong { font-variant-numeric: tabular-nums; }
+.preview {
+  margin: 0.85rem 0 0;
+  padding: 0.45rem 0.55rem;
+  border-radius: 0.35rem;
+  background: #f9fafb;
+  color: #374151;
+  font-size: 0.74rem;
+}
+
+.preview strong { color: #b45309; font-variant-numeric: tabular-nums; }

@@ -9,44 +9,53 @@
   <h1>Time = Money</h1>
   <p class="lede">Prices become the time it takes you to earn them.</p>
 
-  <form id="settings">
-    <label class="field">
-      <span>Hourly wage, before tax</span>
-      <span class="control"><input id="currencySymbol" type="text" inputmode="text" maxlength="3" aria-label="Currency symbol">$</span>
-      <input id="wage" type="number" min="0" step="0.5" inputmode="decimal">
-      <span class="unit">per hour</span>
-    </label>
+  <form id="settings" autocomplete="off">
+    <div class="field">
+      <label for="wage">Hourly wage, before tax</label>
+      <div class="line">
+        <input id="currencySymbol" name="currencySymbol" class="sym" type="text" maxlength="3" aria-label="Currency symbol">
+        <input id="wage" name="wage" type="number" min="0" step="0.5" inputmode="decimal">
+        <span class="unit">per hour</span>
+      </div>
+    </div>
 
-    <label class="field">
-      <span>Tax rate</span>
-      <input id="taxRate" type="number" min="0" max="70" step="1" inputmode="numeric">
-      <span class="unit">%</span>
-    </label>
+    <div class="pair">
+      <div class="field">
+        <label for="taxRate">Tax rate</label>
+        <div class="line">
+          <input id="taxRate" name="taxRate" type="number" min="0" max="70" step="1" inputmode="numeric">
+          <span class="unit">percent</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="workdayHours">Workday</label>
+        <div class="line">
+          <input id="workdayHours" name="workdayHours" type="number" min="0.5" max="24" step="0.5" inputmode="decimal">
+          <span class="unit">hours</span>
+        </div>
+      </div>
+    </div>
 
-    <label class="field">
-      <span>Workday</span>
-      <input id="workdayHours" type="number" min="0.5" max="24" step="0.5" inputmode="decimal">
-      <span class="unit">hours</span>
-    </label>
-
-    <label class="field">
-      <span>Ignore anything under</span>
-      <input id="minMinutes" type="number" min="0" max="600" step="5" inputmode="numeric">
-      <span class="unit">minutes</span>
-    </label>
+    <div class="field">
+      <label for="minMinutes">Ignore anything under</label>
+      <div class="line">
+        <input id="minMinutes" name="minMinutes" type="number" min="0" max="600" step="5" inputmode="numeric">
+        <span class="unit">minutes</span>
+      </div>
+    </div>
 
     <fieldset class="group">
       <legend>Show as</legend>
-      <label><input type="radio" name="mode" value="annotate"> Next to the price</label>
-      <label><input type="radio" name="mode" value="replace"> In place of the price</label>
+      <label class="radio"><input type="radio" name="mode" value="annotate"> Next to the price</label>
+      <label class="radio"><input type="radio" name="mode" value="replace"> In place of the price</label>
     </fieldset>
 
     <label class="switch">
-      <input id="enabled" type="checkbox">
+      <input id="enabled" name="enabled" type="checkbox">
       <span>Enabled</span>
     </label>
 
-    <label class="switch">
+    <label class="switch" id="pauseRow">
       <input id="pauseSite" type="checkbox">
       <span>Pause on this site</span>
     </label>
