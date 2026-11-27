@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Time = Money</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>Time = Money</h1>
+  <p class="lede">Prices become the time it actually takes you to earn them.</p>
+
+  <form id="settings">
+    <label class="field">
+      <span>Hourly wage, before tax</span>
+      <span class="control"><input id="currencySymbol" type="text" inputmode="text" maxlength="3" aria-label="Currency symbol">$</span>
+      <input id="wage" type="number" min="0" step="0.5" inputmode="decimal">
+      <span class="unit">per hour</span>
+    </label>
+
+    <label class="field">
+      <span>Tax rate</span>
+      <input id="taxRate" type="number" min="0" max="70" step="1" inputmode="numeric">
+      <span class="unit">%</span>
+    </label>
+
+    <label class="field">
+      <span>Workday</span>
+      <input id="workdayHours" type="number" min="0.5" max="24" step="0.5" inputmode="decimal">
+      <span class="unit">hours</span>
+    </label>
+
+    <label class="field">
+      <span>Ignore anything under</span>
+      <input id="minMinutes" type="number" min="0" max="600" step="5" inputmode="numeric">
+      <span class="unit">minutes</span>
+    </label>
+
+    <fieldset class="group">
+      <legend>Show as</legend>
+      <label><input type="radio" name="mode" value="annotate"> Next to the price</label>
+      <label><input type="radio" name="mode" value="replace"> In place of the price</label>
+    </fieldset>
+
+    <label class="switch">
+      <input id="enabled" type="checkbox">
+      <span>Enabled</span>
+    </label>
+
+    <label class="switch">
+      <input id="pauseSite" type="checkbox">
+      <span>Pause on this site</span>
+    </label>
+
+    <p class="preview" id="preview"></p>
+  </form>
+
+  <script src="core.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
