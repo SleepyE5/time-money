@@ -1,68 +1,90 @@
 # Time = Money
 
-A Chrome extension that rewrites every price you see into the time it actually costs you to earn it.
+A Chrome extension that converts prices into the time it takes you to earn them.
 
-$449 stops being a number and becomes **2.2 workdays**. The point is that the second framing changes what you buy.
+$449 becomes 2.2 workdays. That framing changes what you buy more than the number does.
 
-## What it does
+## Install
 
-- Detects prices anywhere on a page (`$1,299.00`, `EUR 899`, `899 kr`, `£12.99`) and annotates them with the worked time they represent.
-- Computes time against your **real take-home** wage: gross wage minus an optional tax rate, expressed in minutes, hours, or whole workdays.
-- Two display modes: annotate next to the price, or replace the price entirely.
-- Ignores the things that look like prices but are not: percentages, version strings, dates, storage sizes, phone numbers.
-- Quiet by default: purchases under a configurable threshold (10 minutes) are left alone so the page stays readable.
-- Per-site pause, and settings apply live without a reload.
+Chrome doesn't let you install an unpacked extension from a link, so:
 
-## Install (unpacked)
+1. Download or clone this repo
+2. Go to `chrome://extensions`
+3. Turn on Developer mode (top right)
+4. Click Load unpacked and pick the folder
+5. Set your hourly wage in the toolbar popup
 
-1. Chrome → `chrome://extensions`
-2. Enable **Developer mode**
-3. **Load unpacked** → select this folder
+There's also a [live demo](https://sleepye5.github.io/time-money/) that runs the actual
+content script in the page, no install. It's slower than the extension because it can't
+use the real extension APIs, but the parsing and conversion are the same code.
 
-Then set your hourly wage in the toolbar popup. To see it work immediately, open `test/fixture.html`.
+## How it works
 
-## Try it without installing
+`core.js` does the parsing and the arithmetic. It finds prices in text, works out what
+they cost in hours after tax, and formats the answer. It has no DOM and no Chrome calls
+in it at all, which is why `test/core.test.js` can cover it.
 
-`test/fixture.html` loads the real `core.js` and `content.js` against a stubbed `chrome.storage`, so you can open it directly in a browser and watch prices convert. It also renders a price after load to exercise the `MutationObserver` path.
+`content.js` walks the text nodes of a page, hands each one to `core.js`, and puts a
+badge next to whatever came back. It watches for new nodes so it keeps working on pages
+that render after load.
+
+`popup.js` is the settings form. Everything is stored in `chrome.storage.sync`, so it
+follows you between machines, and open tabs pick up changes without a reload.
+
+## The annoying part
+
+Annotating a page changes the page, which is exactly what a MutationObserver is watching
+for. My first version scanned its own output and spun forever, and the tab went dead
+before I could see what had happened. Three things fixed it:
+
+- Text nodes the sweep creates go into a WeakSet, so they're never candidates again.
+- The observer's records are drained with `takeRecords()` after each write. The callback
+  runs on a microtask, so a boolean flag alone doesn't hold.
+- In replace mode the original price is kept on the badge in `data-tm-src`, so switching
+  modes restores the page's text instead of stacking badges on top of each other.
 
 ## Tests
 
 ```
-node --test test/core.test.js
+node --test test/core.test.js test/extension.test.js test/demo-sync.test.js
 ```
 
-Zero dependencies, Node's built-in test runner. The tests cover the parts where a wrong answer is invisible in the UI: thousands-separator conventions in both US and European formats, false-positive rejection, tax and workday math, and the noise threshold.
+Zero dependencies, Node's own test runner. `test/fixture.html` is the same code against a
+fake `chrome.storage` if you want to watch it work in a browser.
 
-## How it is put together
+Note that `node --test test/` doesn't work on Windows, the directory argument gets treated
+as a module. Name the files.
 
-| File | Role |
-| --- | --- |
-| `core.js` | Pure parsing and time math. No DOM, no Chrome APIs, shared by everything and testable in Node. |
-| `content.js` | Text-node sweep, price annotation, live settings, dynamic content. |
-| `popup.js` / `popup.html` | Settings form and live preview. |
-| `content.css` | The badge, including dark mode. |
+## What it doesn't do
 
-The split is deliberate: every decision that could be wrong is in `core.js`, where it can be asserted against. `content.js` only orchestrates.
+No currency conversion. `899 kr` gets divided by a wage in dollars and you get an answer
+that's wrong by whatever the exchange rate is. I left it out rather than pull in an FX
+feed, because a headline number that quietly depends on a third party is worse than one
+that admits what it is. The tooltip shows the original price so you can see what went in.
 
-### The interesting problem: not eating itself
+It needs a currency symbol or code. A bare `29.99` is skipped, which is what keeps it off
+version numbers, dates and percentages. That means some shop layouts where the symbol sits
+in a separate element get missed.
 
-Annotating a page *mutates the page*, which is exactly what a `MutationObserver` is watching for. The naive version re-scans its own output and loops forever. Three things stop that:
+It won't touch inputs, `code` blocks, or anything contenteditable.
 
-1. Text nodes the sweep creates are recorded in a `WeakSet`, so they are never candidates for a second sweep.
-2. Writes happen inside a `mutating` guard, and the observer's pending records are drained with `takeRecords()` before the callback can see them. The callback runs on a microtask, so the flag alone is not sufficient.
-3. Switching to replace mode stores the original price in `data-tm-src` on the badge, so a repaint can restore the page's own text instead of stacking badges on top of each other.
+## Demo page
 
-## Deliberate limits
+The demo lives in `docs/` and GitHub Pages serves that folder as the site root, so it
+can't reach `../core.js`. `node scripts/make-demo.js` copies the shared files in, and
+`test/demo-sync.test.js` fails if the copies drift. Run the copy script after editing
+`core.js` or `content.js`.
 
-- **No currency conversion.** `899 kr` is divided by a wage denominated in your own currency. Converting would need an FX feed and would make the headline number quietly dependent on a third party; honest-but-wrong beats fast-but-mystery, so this is stated rather than hidden.
-- **Needs a currency signal.** A bare `29.99` with no symbol or code is skipped. Requiring the signal is what keeps the extension off version numbers and dates.
-- **Does not touch form fields, code blocks, or editable regions.** It is a reading aid, not a page editor.
-- **Settings sync, not account.** Stored via `chrome.storage.sync`, so your wage follows you between machines.
+## Icons
 
-## Roadmap
+`node scripts/make-icons.js` renders them. It writes PNG bytes by hand with zlib instead
+of pulling in an image library. The 16px version is drawn differently from the 128px one,
+not scaled down, because the tick marks and the angled hands turn to mud at that size.
 
-- Optional daily-spending summary ("that cart was 1.4 workdays")
-- Per-currency wage with a conversion source the user picks
-- Site allowlist rather than only a pause list
+## Ideas
 
-MIT licensed.
+- A day's spending summary
+- Per-currency wages with a conversion source you choose
+- An allowlist mode instead of only pausing sites
+
+MIT, see LICENSE.

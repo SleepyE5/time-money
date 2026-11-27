@@ -87,10 +87,7 @@
     return hits;
   }
 
-  /**
-   * Converts money to worked time.
-   * @returns {{hours:number, minutes:number, days:number, label:string, detail:string}}
-   */
+  // Money in, worked time out, in the shape the badge needs.
   function toTime(amount, settings) {
     const wage = Number(settings.wage) > 0 ? Number(settings.wage) : 0;
     if (!wage) return null;
