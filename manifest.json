@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Time = Money",
+  "version": "0.1.0",
+  "description": "Rewrites every price on the page as the hours of your life it costs.",
+  "permissions": ["storage"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Time = Money settings"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["core.js", "content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
