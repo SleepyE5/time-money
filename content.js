@@ -27,6 +27,9 @@
     const parent = node.parentElement;
     if (!parent) return true;
     if (parent.closest('[' + MARK_ATTR + '], script, style, noscript, textarea, select, option, code, pre')) return true;
+    // Regions a page computes itself, e.g. a running total that would otherwise
+    // convert its own output.
+    if (parent.closest('[data-tm-skip]')) return true;
     if (parent.isContentEditable) return true;
     const tag = parent.tagName;
     if (tag === 'INPUT' || tag === 'BUTTON') return true;
@@ -53,7 +56,7 @@
     let cursor = 0;
     let touched = false;
 
-    // Anything we insert is recorded so the observer never re-scans our own output.
+    // Record what we insert so the observer doesn't re-scan it.
     const addText = function (value) {
       const tn = document.createTextNode(value);
       if (value) created.push(tn);
@@ -102,7 +105,6 @@
     while ((node = walker.nextNode())) nodes.push(node);
     if (!nodes.length) return;
 
-    // Suppress the observer while we write, so our own edits cannot retrigger a sweep.
     mutating = true;
     try {
       for (const candidate of nodes) {
@@ -110,12 +112,12 @@
         try {
           annotateNode(candidate);
         } catch (err) {
-          /* A page rewrote the node mid-pass; skip this one rather than abort the sweep. */
+          // Page rewrote the node mid-pass. Skip it, don't abandon the sweep.
         }
       }
     } finally {
-      // The callback runs on a microtask, so the flag alone is not enough: drop the
-      // records our own writes queued before the observer ever gets to see them.
+      // The callback is a microtask, so the flag alone won't hold. Drop the
+      // records our own writes queued before the observer sees them.
       if (observer) observer.takeRecords();
       mutating = false;
     }
@@ -125,14 +127,14 @@
     document.querySelectorAll('[' + MARK_ATTR + ']').forEach(function (el) {
       const original = el.getAttribute(SRC_ATTR);
       if (original !== null) {
-        // Replace mode consumed the price text, so put it back before repainting.
+        // Replace mode ate the price text, so put it back before repainting.
         el.replaceWith(document.createTextNode(original));
       } else {
         el.remove();
       }
     });
-    // Nodes we synthesised are already marked as processed, so drop that bookkeeping
-    // to force a clean sweep over the original page text.
+    // Our synthetic nodes are all marked as processed, so reset it to force a
+    // clean sweep over the page's own text.
     processed = new WeakSet();
   }
 
@@ -150,7 +152,7 @@
     scheduled = setTimeout(apply, 120);
   }
 
-  /** Full repaint: used when the visible output would change, not just the numbers. */
+  // Repaint from scratch, for when the output shape changes rather than the numbers.
   function repaint() {
     mutating = true;
     clearMarks();
